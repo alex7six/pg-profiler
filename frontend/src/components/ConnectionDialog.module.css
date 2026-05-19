@@ -1,0 +1,23 @@
+.backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.18);
+  display: flex; align-items: center; justify-content: center; z-index: 100;
+}
+.modal {
+  background: var(--c-panel-bg); border-radius: var(--r-panel);
+  box-shadow: 0 24px 64px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.06);
+  padding: 20px 24px; min-width: 380px;
+}
+.title { font-size: 13.5px; font-weight: 600; margin: 0 0 16px; }
+.row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--c-text-muted); }
+.input {
+  border: 1px solid var(--c-input-border); border-radius: var(--r-control);
+  padding: 6px 8px; font-size: 12px; outline: none; background: #fff;
+}
+.input:focus { border-color: var(--c-accent); }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.button {
+  background: var(--c-accent); color: #fff; border: none;
+  border-radius: var(--r-control); padding: 6px 12px; font-size: 12.5px; cursor: pointer;
+}
+.cancel { background: transparent; color: var(--c-text); border: 1px solid var(--c-input-border); }
