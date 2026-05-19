@@ -10,6 +10,10 @@ class ExtensionState(Enum):
     PACKAGE_MISSING = "package_missing"
 
 
+class BaseNotFound(Exception):
+    pass
+
+
 class PgClient:
     """Thin asyncpg wrapper for pg_trace lifecycle. One client = one connection."""
 
@@ -53,3 +57,22 @@ class PgClient:
             if "control file" in msg or "no such file" in msg or ".so" in msg:
                 return ExtensionState.PACKAGE_MISSING
             raise
+
+    async def resolve_base(self, base: str) -> int:
+        oid = await self._conn.fetchval(
+            "SELECT oid FROM pg_database WHERE datname = $1", base
+        )
+        if oid is None:
+            raise BaseNotFound(base)
+        return int(oid)
+
+    async def fetch_db_map(self) -> dict[int, str]:
+        rows = await self._conn.fetch("SELECT oid, datname FROM pg_database")
+        return {int(r["oid"]): r["datname"] for r in rows}
+
+    async def set_session_guc(self, name: str, value: str) -> None:
+        # asyncpg does not bind GUC names; whitelist name to prevent injection.
+        import re
+        if not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_.]*", name):
+            raise ValueError(f"invalid GUC name: {name!r}")
+        await self._conn.execute(f"SET {name} = $1", value)
