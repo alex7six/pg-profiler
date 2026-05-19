@@ -46,4 +46,10 @@ async def test_set_session_guc():
     sql, args = conn.executed[0]
     assert "SET" in sql.upper()
     assert "pg_trace.plan_format" in sql
-    assert "json" in sql or "json" in args
+    assert "json" in args
+    assert "$1" in sql
+
+async def test_set_session_guc_rejects_invalid_name():
+    client = PgClient(FakeConn())
+    with pytest.raises(ValueError):
+        await client.set_session_guc("foo; DROP TABLE x;--", "json")
