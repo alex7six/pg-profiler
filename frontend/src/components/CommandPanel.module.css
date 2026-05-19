@@ -1,0 +1,15 @@
+.panel {
+  display: flex; align-items: center; gap: 8px; padding: 8px 16px;
+  background: var(--c-panel-bg); border-bottom: 1px solid var(--c-panel-border);
+}
+.btn {
+  border: 1px solid var(--c-input-border); background: var(--c-panel-bg);
+  border-radius: var(--r-control); padding: 5px 10px; font-size: 12.5px;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btnStart { background: var(--c-success); color: #fff; border-color: var(--c-success); }
+.btnStop  { background: var(--c-danger);  color: #fff; border-color: var(--c-danger); }
+.right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.bufferPill { font-size: 11px; padding: 3px 8px; border-radius: 9px; background: var(--c-stripe-bg); color: var(--c-text-muted); opacity: 0.4; cursor: not-allowed; }
+.autoScroll { display: flex; align-items: center; gap: 4px; font-size: 11.5px; }
