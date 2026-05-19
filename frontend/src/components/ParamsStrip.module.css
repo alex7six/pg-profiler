@@ -1,0 +1,11 @@
+.strip {
+  display: flex; gap: 10px; padding: 10px 16px;
+  background: var(--c-stripe-bg); border-bottom: 1px solid var(--c-panel-border);
+}
+.field { display: flex; flex-direction: column; gap: 4px; }
+.label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--c-text-muted); }
+.input {
+  border: 1px solid var(--c-input-border); border-radius: var(--r-control);
+  padding: 4px 8px; font-size: 12px; background: var(--c-panel-bg); min-width: 100px;
+}
+.toggleField { flex-direction: row; align-items: center; gap: 6px; }
