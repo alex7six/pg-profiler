@@ -48,3 +48,26 @@ async def test_parse_stream_empty_input():
 
     events = [e async for e in parse_stream(lines())]
     assert events == []
+
+@pytest.mark.asyncio
+async def test_parse_stream_recovers_from_stuck_buffer():
+    """If a chunk starts with { but never closes, buffer cap forces recovery."""
+    import app.trace_reader as tr
+    # Lower the cap so test is fast
+    original = tr.PARSE_BUFFER_LIMIT
+    tr.PARSE_BUFFER_LIMIT = 200
+    try:
+        # First lines: a malformed { that never closes
+        bad = '{\n    "queryid": 1,\n' + ("    \"x\": \"" + "a" * 250 + "\",\n")
+        good = json.dumps({"queryid": 2}, indent=4) + "\n"
+        text = bad + good
+
+        async def lines():
+            for line in text.splitlines(keepends=True):
+                yield line.encode()
+
+        events = [e async for e in parse_stream(lines())]
+        # The malformed prefix is eventually dropped; valid event surfaces.
+        assert {"queryid": 2} in events
+    finally:
+        tr.PARSE_BUFFER_LIMIT = original

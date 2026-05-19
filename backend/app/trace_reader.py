@@ -8,6 +8,8 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
+PARSE_BUFFER_LIMIT = 1024 * 1024  # 1 MiB — far larger than any real pg_trace event
+
 
 async def parse_stream(byte_lines: AsyncIterator[bytes]) -> AsyncIterator[dict[str, Any]]:
     """Yield each JSON object found in a stream of stdout bytes.
@@ -22,6 +24,12 @@ async def parse_stream(byte_lines: AsyncIterator[bytes]) -> AsyncIterator[dict[s
         try:
             obj = json.loads(buf)
         except json.JSONDecodeError:
+            if len(buf) > PARSE_BUFFER_LIMIT:
+                # Stuck buffer: drop first line (may have been a malformed { we can't complete)
+                logger.warning("parse_stream: buffer exceeded %d bytes, dropping first line", PARSE_BUFFER_LIMIT)
+                nl = buf.find("\n")
+                buf = buf[nl + 1:] if nl != -1 else ""
+                continue
             stripped = buf.lstrip()
             if stripped and not stripped.startswith("{"):
                 nl = buf.find("\n")
