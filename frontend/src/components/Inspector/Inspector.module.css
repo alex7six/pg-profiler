@@ -1,0 +1,13 @@
+.wrapper { flex: 44 1 0; min-height: 0; display: flex; flex-direction: column; background: var(--c-panel-bg); border-top: 1px solid var(--c-panel-border); }
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--c-panel-border); background: var(--c-stripe-bg); }
+.tab { padding: 7px 14px; font-size: 12px; cursor: pointer; border: none; background: transparent; }
+.tabActive { background: var(--c-panel-bg); border-bottom: 2px solid var(--c-accent); font-weight: 600; }
+.body { overflow: auto; flex: 1; padding: 12px 16px; font-size: 12px; }
+.section { margin-bottom: 16px; }
+.sectionTitle { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--c-text-muted); margin: 0 0 6px; }
+.fieldRow { display: grid; grid-template-columns: 200px 1fr; gap: 8px; padding: 2px 0; }
+.fieldName { color: var(--c-text-muted); }
+.fieldValue { font-family: var(--font-mono); word-break: break-word; }
+.queryWrap { white-space: pre-wrap; font-family: var(--font-mono); font-size: 11.5px; }
+.empty { color: var(--c-text-dim); font-style: italic; padding: 20px; text-align: center; }
+.btnDisabled { opacity: 0.4; cursor: not-allowed; background: transparent; border: 1px solid var(--c-input-border); border-radius: var(--r-control); padding: 4px 10px; font-size: 12px; margin-bottom: 8px; }
