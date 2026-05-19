@@ -1,0 +1,8 @@
+.toaster { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 200; max-width: 380px; }
+.toast {
+  padding: 10px 12px; border-radius: var(--r-control); font-size: 12px;
+  background: var(--c-panel-bg); border: 1px solid var(--c-panel-border);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+.error { border-color: var(--c-danger); background: var(--c-accent-soft); color: var(--c-danger); }
+.close { float: right; background: none; border: none; cursor: pointer; color: inherit; padding: 0 0 0 8px; }

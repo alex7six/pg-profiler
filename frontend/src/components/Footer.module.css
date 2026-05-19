@@ -1,0 +1,6 @@
+.footer {
+  display: flex; gap: 20px; padding: 6px 16px;
+  background: var(--c-panel-bg); border-top: 1px solid var(--c-panel-border);
+  font-size: 11px; color: var(--c-text-muted);
+}
+.spacer { flex: 1; }
