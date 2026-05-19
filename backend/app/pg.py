@@ -76,3 +76,39 @@ class PgClient:
         if not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_.]*", name):
             raise ValueError(f"invalid GUC name: {name!r}")
         await self._conn.execute(f"SET {name} = $1", value)
+
+    async def start_trace(
+        self,
+        *,
+        base_oid: int,
+        backend_pid: int | None,
+        duration_ms: int,
+        query_like: str | None,
+        plan: bool,
+        timeout_s: int,
+    ) -> None:
+        # pg_trace_start accepts named args:
+        #   database_id (oid), backend_pid (int), duration (interval),
+        #   query_like (text), plan (bool), timeout (interval)
+        sql = (
+            "SELECT pg_trace_start("
+            "database_id := $1::oid, "
+            "backend_pid := $2, "
+            "duration := $3::interval, "
+            "query_like := $4, "
+            "plan := $5, "
+            "timeout := $6::interval"
+            ")"
+        )
+        await self._conn.execute(
+            sql,
+            base_oid,
+            backend_pid,
+            f"{duration_ms}ms",
+            query_like,
+            plan,
+            f"{timeout_s}s",
+        )
+
+    async def stop_trace(self) -> None:
+        await self._conn.execute("SELECT pg_trace_stop()")
