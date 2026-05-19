@@ -55,4 +55,24 @@ describe("WebSocketClient", () => {
     await new Promise((r) => setTimeout(r, 5));
     expect(MockWS.instances.length).toBeGreaterThan(1);
   });
+
+  it("does not auto-reconnect after explicit close", async () => {
+    const client = new WebSocketClient("ws://x/ws", () => {});
+    client.connect();
+    await new Promise((r) => setTimeout(r, 5));
+    client.close();
+    expect(MockWS.instances.length).toBe(1);
+  });
+
+  it("can reconnect explicitly after close", async () => {
+    const client = new WebSocketClient("ws://x/ws", () => {});
+    client.connect();
+    await new Promise((r) => setTimeout(r, 5));
+    client.close();
+    expect(MockWS.instances.length).toBe(1);
+
+    client.connect();
+    await new Promise((r) => setTimeout(r, 5));
+    expect(MockWS.instances.length).toBe(2);
+  });
 });

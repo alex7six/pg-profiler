@@ -16,7 +16,10 @@ export class WebSocketClient {
 
   connect(): void {
     if (this.ws && this.ws.readyState <= 1) return;
-    if (this.giveUp) return;
+    // Reset retry state — an explicit connect() call after close() should reopen.
+    // scheduleReconnect() still checks giveUp to block auto-retry after explicit close.
+    this.giveUp = false;
+    this.retries = 0;
 
     this.ws = new WebSocket(this.url);
     this.ws.onopen = () => {
