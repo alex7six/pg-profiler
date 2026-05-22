@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from app.pg import PgClient
 
 class FakeConn:
@@ -27,10 +29,10 @@ async def test_start_trace_full_params():
     # Implementation uses asyncpg parameter binding ($1..$6); values bind via args.
     assert 707533240 in args
     assert 12345 in args
-    assert "50ms" in args
+    assert timedelta(milliseconds=50) in args
     assert "%SELECT%" in args
     assert True in args
-    assert "600s" in args
+    assert timedelta(seconds=600) in args
 
 async def test_start_trace_optional_params_none():
     conn = FakeConn()
@@ -46,9 +48,20 @@ async def test_start_trace_optional_params_none():
     sql, args = conn.executed[0]
     # backend_pid and query_like should bind as None (NULL on the wire).
     assert None in args
-    assert "0ms" in args
+    assert timedelta(milliseconds=0) in args
     assert False in args
-    assert "300s" in args
+    assert timedelta(seconds=300) in args
+
+async def test_start_trace_with_null_base():
+    conn = FakeConn()
+    client = PgClient(conn)
+    await client.start_trace(
+        base_oid=None, backend_pid=None, duration_ms=1,
+        query_like=None, plan=False, timeout_s=600,
+    )
+    sql, args = conn.executed[0]
+    assert None in args  # database_id binds as NULL
+
 
 async def test_stop_trace():
     conn = FakeConn()

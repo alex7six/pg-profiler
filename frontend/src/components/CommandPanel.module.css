@@ -10,6 +10,8 @@
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .btnStart { background: var(--c-success); color: #fff; border-color: var(--c-success); }
 .btnStop  { background: var(--c-danger);  color: #fff; border-color: var(--c-danger); }
+.btnActive { background: var(--c-accent-soft); color: var(--c-accent); border-color: var(--c-accent); }
 .right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-.bufferPill { font-size: 11px; padding: 3px 8px; border-radius: 9px; background: var(--c-stripe-bg); color: var(--c-text-muted); opacity: 0.4; cursor: not-allowed; }
+.bufferSelect { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--c-text-muted); }
+.bufferSelect select { font-size: 11.5px; padding: 2px 4px; border: 1px solid var(--c-input-border); border-radius: var(--r-control); background: var(--c-panel-bg); color: var(--c-text); cursor: pointer; }
 .autoScroll { display: flex; align-items: center; gap: 4px; font-size: 11.5px; }

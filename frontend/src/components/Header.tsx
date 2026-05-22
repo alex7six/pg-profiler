@@ -13,7 +13,7 @@ export function Header(): JSX.Element {
   return (
     <header className={s.header}>
       <div className={s.brand}>
-        <span aria-hidden style={{ width: 22, height: 25, background: "var(--c-accent)" }} />
+        <img src="/logo.png" alt="Tantor" style={{ width: 22, height: 25 }} />
         <h1 className={s.title}>pg-profiler</h1>
       </div>
       <span className={s.server}>{conn ? `${conn.user}@${conn.host}:${conn.port}` : "(not connected)"}</span>

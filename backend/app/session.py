@@ -126,10 +126,13 @@ class SessionManager:
             await self._emit(status_envelope("idle", "error"))
             return
 
-        # 3. Set GUC, resolve base, fetch db map
+        # 3. Resolve base, fetch db map.
+        # (pg_trace.plan_format is a server-wide setting from postgresql.conf;
+        # it is not set per-session here — that would only affect this control
+        # connection, not the backends being traced.)
         try:
-            await self._pg.set_session_guc("pg_trace.plan_format", "json")
-            base_oid = await self._pg.resolve_base(msg.params.base)
+            # Empty base = trace all databases (pg_trace database_id := NULL).
+            base_oid = await self._pg.resolve_base(msg.params.base) if msg.params.base else None
             self._dbid_map = await self._pg.fetch_db_map()
         except BaseNotFound as e:
             await self._emit(error_envelope(
@@ -220,8 +223,27 @@ class SessionManager:
             except Exception as e:
                 logger.warning("stop_trace failed: %s", e)
         self._state = SessionState.IDLE
+        await self._cancel_stream_task()
         await self._emit(status_envelope("idle", reason))
         await self._cleanup_pg()
+
+    async def _cancel_stream_task(self) -> None:
+        # The reader subprocess lives across Start/Stop cycles, but its stdout
+        # reader task is per-cycle. If we leave the old task blocked on
+        # readline(), the next Start spawns a second reader on the same stream
+        # and asyncio raises "readuntil() called while another coroutine is
+        # already waiting for incoming data".
+        task = self._stream_task
+        self._stream_task = None
+        # On the error path _handle_stop runs *inside* the stream task; never
+        # cancel/await the currently running task — it unwinds on its own.
+        if task is None or task is asyncio.current_task():
+            return
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
 
     async def _cleanup_pg(self) -> None:
         if self._pg is not None:

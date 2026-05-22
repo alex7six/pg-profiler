@@ -11,9 +11,10 @@ describe("ConnectionDialog", () => {
     useStore.getState().openConnectionDialog();
     render(<ConnectionDialog />);
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText(/host/i), "127.0.0.1");
+    const host = screen.getByLabelText(/host/i);
+    await user.clear(host);
+    await user.type(host, "127.0.0.1");
     // port: default is 5432, leave as-is
-    await user.type(screen.getByLabelText(/user/i), "postgres");
     await user.type(screen.getByLabelText(/password/i), "x");
     await user.click(screen.getByRole("button", { name: /connect/i }));
     expect(useStore.getState().connection?.host).toBe("127.0.0.1");

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "../state/store";
 import type { StoredEvent } from "../state/store";
+import { applyFilters } from "../state/filters";
 import { eventKey } from "../types/trace";
 import { durationColor } from "../tokens/tantor";
 import s from "./EventTable.module.css";
@@ -18,16 +19,20 @@ function formatTimestamp(ms: number): string {
 
 export function EventTable(): JSX.Element {
   const events = useStore((x) => x.events);
+  const filters = useStore((x) => x.filters);
   const selected = useStore((x) => x.selectedEventKey);
   const select = useStore((x) => x.selectEvent);
   const autoScroll = useStore((x) => x.autoScroll);
+  const setAutoScroll = useStore((x) => x.setAutoScroll);
 
   const [sortKey, setSortKey] = useState<SortKey>("timestamp");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  const filtered = useMemo(() => applyFilters(events, filters), [events, filters]);
+
   const sorted = useMemo(() => {
-    const arr = [...events];
+    const arr = [...filtered];
     const cmp = (a: StoredEvent, b: StoredEvent) => {
       let av: number | string;
       let bv: number | string;
@@ -43,7 +48,7 @@ export function EventTable(): JSX.Element {
       return sortDir === "asc" ? r : -r;
     };
     return arr.sort(cmp);
-  }, [events, sortKey, sortDir]);
+  }, [filtered, sortKey, sortDir]);
 
   const visible = sorted.slice(-RENDER_LIMIT);
   const omitted = sorted.length - visible.length;
@@ -59,12 +64,21 @@ export function EventTable(): JSX.Element {
     else { setSortKey(k); setSortDir("asc"); }
   }
 
+  // Smart auto-scroll: pause when the user scrolls up, resume when they
+  // return to the bottom. Programmatic scroll-to-bottom keeps it enabled.
+  function onScroll() {
+    const el = scrollRef.current;
+    if (!el) return;
+    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
+    if (atBottom !== autoScroll) setAutoScroll(atBottom);
+  }
+
   return (
     <div className={s.wrapper}>
       {omitted > 0 && (
         <div className={s.notice}>Showing latest {RENDER_LIMIT} of {sorted.length} events</div>
       )}
-      <div className={s.scroll} ref={scrollRef}>
+      <div className={s.scroll} ref={scrollRef} onScroll={onScroll}>
         <table className={s.table}>
           <thead>
             <tr>

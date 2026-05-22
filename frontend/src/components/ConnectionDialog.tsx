@@ -10,7 +10,7 @@ export function ConnectionDialog(): JSX.Element | null {
   const existing = useStore((x) => x.connection);
 
   const [form, setForm] = useState<ConnectionInput>(
-    existing ?? { host: "", port: 5432, user: "", password: "", sslmode: "disable" }
+    existing ?? { host: "/var/run/postgresql", port: 5432, user: "postgres", password: "", sslmode: "disable" }
   );
 
   if (!open) return null;

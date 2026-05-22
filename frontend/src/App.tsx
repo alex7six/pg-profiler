@@ -2,11 +2,15 @@ import { useEffect, useMemo } from "react";
 import { useStore } from "./state/store";
 import { WebSocketClient } from "./ws/client";
 import { ConnectionDialog } from "./components/ConnectionDialog";
+import { FiltersDialog } from "./components/FiltersDialog";
 import { Header } from "./components/Header";
 import { ParamsStrip } from "./components/ParamsStrip";
 import { CommandPanel } from "./components/CommandPanel";
 import { EventTable } from "./components/EventTable";
+import { GroupedTable } from "./components/GroupedTable";
 import { Inspector } from "./components/Inspector/Inspector";
+import { SplitPane } from "./components/SplitPane";
+import { GroupAggDialog } from "./components/GroupAggDialog";
 import { Toaster } from "./components/Toaster";
 import { Footer } from "./components/Footer";
 
@@ -18,6 +22,23 @@ export default function App(): JSX.Element {
   const connection = useStore((x) => x.connection);
   const params = useStore((x) => x.params);
   const backendDisconnected = useStore((x) => x.backendDisconnected);
+  const grouped = useStore((x) => x.groupBy.length > 0 || x.aggregations.length > 0);
+  const setDatabases = useStore((x) => x.setDatabases);
+
+  // When a connection is set, fetch the cluster's database list for the Base picker.
+  useEffect(() => {
+    if (!connection) { setDatabases([]); return; }
+    let cancelled = false;
+    fetch("/api/databases", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ connection }),
+    })
+      .then((r) => r.json())
+      .then((d) => { if (!cancelled && Array.isArray(d.databases)) setDatabases(d.databases); })
+      .catch(() => { /* leave list empty; Base falls back to "all databases" */ });
+    return () => { cancelled = true; };
+  }, [connection, setDatabases]);
 
   const wsUrl = useMemo(() => {
     const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
@@ -56,10 +77,11 @@ export default function App(): JSX.Element {
       <Header />
       <ParamsStrip />
       <CommandPanel onStart={onStart} onStop={onStop} />
-      <EventTable />
-      <Inspector />
+      <SplitPane top={grouped ? <GroupedTable /> : <EventTable />} bottom={<Inspector />} />
       <Footer />
       <ConnectionDialog />
+      <FiltersDialog />
+      <GroupAggDialog />
       <Toaster />
       {backendDisconnected && (
         <div role="alert"

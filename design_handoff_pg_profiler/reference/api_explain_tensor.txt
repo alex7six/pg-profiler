@@ -1,0 +1,47 @@
+API explain.tensor.ru
+Как работает
+Для запуска анализа нужно отправить POST-запрос на /explain с телом плана и параметрами в виде JSON. В ответ при успехе приходит HTTP 302, а в заголовке Location — URL страницы визуализации с uuid плана, например /archive/explain/42453282d5fc9c05d637372d3851165d:0:2021-08-03. Explain PostgreSQL
+Параметры запроса
+Обязательный только один — plan (строка с планом в формате text/JSON/YAML). Дополнительно можно передать: name (имя плана), private (скрыть из публичного архива), query (текст SQL-запроса), params (параметры $n), а также group и parent для построения дерева планов при итеративной оптимизации. Explain PostgreSQL
+
+Два сценария использования
+1. Открывать их сайт по ссылке (проще, без бэкенда)
+Отправляете POST через fetch со своей страницы и перенаправляете пользователя по полученному Location:
+javascript
+async function openInExplain(plan, query = '') {
+  const resp = await fetch('https://explain.tensor.ru/explain', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ plan, query }),
+    redirect: 'manual' // чтобы поймать 302 вручную
+  });
+
+  const url = resp.headers.get('Location');
+  if (url) {
+    window.open('https://explain.tensor.ru' + url, '_blank');
+  }
+}
+
+Внимание: из браузера могут быть проблемы с CORS при ловле 302 — надёжнее делать запрос через свой бэкенд.
+
+2. Встроить через бэкенд (надёжно, без CORS)
+python
+import requests
+
+def get_explain_url(plan: str, query: str = '', name: str = '') -> str:
+    resp = requests.post(
+        'https://explain.tensor.ru/explain',
+        json={'plan': plan, 'query': query, 'name': name},
+        allow_redirects=False
+    )
+    location = resp.headers.get('Location', '')
+    return 'https://explain.tensor.ru' + location
+Бэкенд возвращает готовый URL, фронтенд открывает его в новой вкладке или <iframe>.
+
+Что удобно встраивать через iframe
+html
+<iframe
+  src="https://explain.tensor.ru/archive/explain/ВАШ_UUID"
+  width="100%" height="600px" frameborder="0">
+</iframe>
+Флаг private: true стоит использовать, если не хотите, чтобы планы попадали в публичный архив.

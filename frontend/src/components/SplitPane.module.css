@@ -1,0 +1,9 @@
+.container { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.top { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.bottom { flex: 0 0 auto; min-height: 0; display: flex; flex-direction: column; }
+.divider {
+  flex: 0 0 auto; height: 6px; cursor: row-resize;
+  background: var(--c-panel-border); border-top: 1px solid var(--c-panel-bg);
+  touch-action: none;
+}
+.divider:hover { background: var(--c-accent); }

@@ -1,0 +1,18 @@
+[Unit]
+Description=pg-profiler backend (FastAPI + pg_trace reader)
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=postgres
+Group=postgres
+WorkingDirectory=/opt/pg-profiler-backend
+# Default socket path matches the reference client; override here if pg_trace
+# writes its socket elsewhere.
+Environment=PG_TRACE_SOCKET_PATH=/tmp/pg_trace.sock
+ExecStart=/opt/pg-profiler-backend/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

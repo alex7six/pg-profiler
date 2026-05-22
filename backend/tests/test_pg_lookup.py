@@ -29,6 +29,14 @@ async def test_resolve_base_not_found_raises():
     with pytest.raises(BaseNotFound):
         await client.resolve_base("missing_db")
 
+async def test_list_databases():
+    conn = FakeConn(fetch_rows=[
+        {"datname": "erp_v"},
+        {"datname": "postgres"},
+    ])
+    client = PgClient(conn)
+    assert await client.list_databases() == ["erp_v", "postgres"]
+
 async def test_fetch_db_map():
     conn = FakeConn(fetch_rows=[
         {"oid": 1, "datname": "postgres"},
@@ -38,18 +46,3 @@ async def test_fetch_db_map():
     result = await client.fetch_db_map()
     assert result == {1: "postgres", 2: "erp_v"}
 
-async def test_set_session_guc():
-    conn = FakeConn()
-    client = PgClient(conn)
-    await client.set_session_guc("pg_trace.plan_format", "json")
-    assert len(conn.executed) == 1
-    sql, args = conn.executed[0]
-    assert "SET" in sql.upper()
-    assert "pg_trace.plan_format" in sql
-    assert "json" in args
-    assert "$1" in sql
-
-async def test_set_session_guc_rejects_invalid_name():
-    client = PgClient(FakeConn())
-    with pytest.raises(ValueError):
-        await client.set_session_guc("foo; DROP TABLE x;--", "json")

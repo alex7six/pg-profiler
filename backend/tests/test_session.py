@@ -1,3 +1,4 @@
+import asyncio
 import pytest
 from unittest.mock import AsyncMock, MagicMock
 from app.session import SessionManager, SessionState
@@ -31,7 +32,6 @@ async def test_start_emits_running_status():
     emit = AsyncMock()
     pg = MagicMock()
     pg.check_extension = AsyncMock(return_value=ExtensionState.INSTALLED)
-    pg.set_session_guc = AsyncMock()
     pg.resolve_base = AsyncMock(return_value=42)
     pg.fetch_db_map = AsyncMock(return_value={42: "postgres"})
     pg.start_trace = AsyncMock()
@@ -79,7 +79,6 @@ async def test_stop_calls_pg_trace_stop():
     emit = AsyncMock()
     pg = MagicMock()
     pg.check_extension = AsyncMock(return_value=ExtensionState.INSTALLED)
-    pg.set_session_guc = AsyncMock()
     pg.resolve_base = AsyncMock(return_value=42)
     pg.fetch_db_map = AsyncMock(return_value={42: "postgres"})
     pg.start_trace = AsyncMock()
@@ -105,3 +104,53 @@ async def test_stop_calls_pg_trace_stop():
     await session.handle(StopMessage())
     pg.stop_trace.assert_called_once()
     assert session.state == SessionState.IDLE
+
+
+async def test_stop_then_start_cancels_previous_stream_task():
+    """Regression: a Start after Stop must not leave the old reader task
+    blocked on the stream, which previously caused 'readuntil() called while
+    another coroutine is already waiting for incoming data'."""
+    emit = AsyncMock()
+
+    def make_pg():
+        pg = MagicMock()
+        pg.check_extension = AsyncMock(return_value=ExtensionState.INSTALLED)
+        pg.resolve_base = AsyncMock(return_value=42)
+        pg.fetch_db_map = AsyncMock(return_value={42: "postgres"})
+        pg.start_trace = AsyncMock()
+        pg.stop_trace = AsyncMock()
+        pg.close = AsyncMock()
+        return pg
+
+    reader = MagicMock()
+    reader.start = AsyncMock()
+    reader.terminate = AsyncMock()
+
+    async def blocking_events():
+        await asyncio.Event().wait()  # never yields — mimics readline() blocking
+        yield {}
+
+    reader.events = blocking_events
+
+    async def connect(**kw):
+        return make_pg()
+
+    session = SessionManager(
+        emit=emit, pg_connect=connect, trace_reader_factory=lambda: reader
+    )
+
+    await session.handle(make_start_msg())
+    assert session.state == SessionState.RUNNING
+    first_task = session._stream_task
+    await asyncio.sleep(0)  # let the stream task reach its blocking await
+
+    await session.handle(StopMessage())
+    assert session.state == SessionState.IDLE
+    assert first_task.cancelled()
+
+    # Second cycle must succeed with a fresh task.
+    await session.handle(make_start_msg())
+    assert session.state == SessionState.RUNNING
+    assert session._stream_task is not first_task
+
+    await session.shutdown()

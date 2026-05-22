@@ -1,4 +1,4 @@
-.wrapper { flex: 56 1 0; min-height: 0; display: flex; flex-direction: column; background: var(--c-panel-bg); }
+.wrapper { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; background: var(--c-panel-bg); }
 .notice { padding: 6px 12px; font-size: 11.5px; color: var(--c-text-muted); background: var(--c-stripe-bg); border-bottom: 1px solid var(--c-panel-border); }
 .scroll { overflow: auto; flex: 1; }
 .table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -11,3 +11,8 @@
 .table tr.selected { background: var(--c-accent-soft); }
 .mono { font-family: var(--font-mono); }
 .truncate { max-width: 600px; overflow: hidden; text-overflow: ellipsis; }
+.groupHeader { cursor: pointer; background: var(--c-accent-soft) !important; }
+.groupHeader td { font-size: 12px; color: var(--c-text); white-space: nowrap; }
+.groupToggle { display: inline-block; width: 16px; color: var(--c-accent); font-weight: 700; }
+.groupCount { color: var(--c-text-muted); }
+.groupAgg { margin-left: 16px; color: var(--c-accent); font-family: var(--font-mono); font-size: 11.5px; }

@@ -68,10 +68,6 @@ export function DetailsTab({ e }: { e: StoredEvent }): JSX.Element {
         {row("wal_fpi",     String(e.wal_fpi))}
         {row("wal_bytes",   `${e.wal_bytes} (${humanBytes(e.wal_bytes)})`)}
       </section>
-      <section className={s.section}>
-        <h3 className={s.sectionTitle}>Query</h3>
-        <div className={s.queryWrap}>{e.query}</div>
-      </section>
     </div>
   );
 }

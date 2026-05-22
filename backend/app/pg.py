@@ -1,3 +1,4 @@
+from datetime import timedelta
 from enum import Enum
 from typing import Any
 
@@ -70,17 +71,17 @@ class PgClient:
         rows = await self._conn.fetch("SELECT oid, datname FROM pg_database")
         return {int(r["oid"]): r["datname"] for r in rows}
 
-    async def set_session_guc(self, name: str, value: str) -> None:
-        # asyncpg does not bind GUC names; whitelist name to prevent injection.
-        import re
-        if not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_.]*", name):
-            raise ValueError(f"invalid GUC name: {name!r}")
-        await self._conn.execute(f"SET {name} = $1", value)
+    async def list_databases(self) -> list[str]:
+        rows = await self._conn.fetch(
+            "SELECT datname FROM pg_database "
+            "WHERE datistemplate = false AND datallowconn = true ORDER BY datname"
+        )
+        return [r["datname"] for r in rows]
 
     async def start_trace(
         self,
         *,
-        base_oid: int,
+        base_oid: int | None,
         backend_pid: int | None,
         duration_ms: int,
         query_like: str | None,
@@ -100,14 +101,17 @@ class PgClient:
             "timeout := $6::interval"
             ")"
         )
+        # asyncpg encodes the `interval` arguments from datetime.timedelta;
+        # passing strings like "50ms" fails because the interval codec expects
+        # a timedelta object.
         await self._conn.execute(
             sql,
             base_oid,
             backend_pid,
-            f"{duration_ms}ms",
+            timedelta(milliseconds=duration_ms),
             query_like,
             plan,
-            f"{timeout_s}s",
+            timedelta(seconds=timeout_s),
         )
 
     async def stop_trace(self) -> None:

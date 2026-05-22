@@ -9,3 +9,5 @@
   padding: 4px 8px; font-size: 12px; background: var(--c-panel-bg); min-width: 100px;
 }
 .toggleField { flex-direction: row; align-items: center; gap: 6px; }
+/* Hide the datalist dropdown arrow on the Base input — keep type-ahead suggestions only. */
+.input::-webkit-calendar-picker-indicator { display: none !important; }

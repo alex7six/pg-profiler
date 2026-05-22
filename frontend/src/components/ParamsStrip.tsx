@@ -4,13 +4,18 @@ import s from "./ParamsStrip.module.css";
 export function ParamsStrip(): JSX.Element {
   const params = useStore((x) => x.params);
   const setParam = useStore((x) => x.setParam);
+  const databases = useStore((x) => x.databases);
 
   return (
     <div className={s.strip}>
       <div className={s.field}>
         <label className={s.label} htmlFor="p-base">Base</label>
-        <input id="p-base" className={s.input} value={params.base}
+        <input id="p-base" className={s.input} value={params.base} list="base-options"
+               placeholder="(all databases)" autoComplete="off"
                onChange={(e) => setParam("base", e.target.value)} />
+        <datalist id="base-options">
+          {databases.map((d) => <option key={d} value={d} />)}
+        </datalist>
       </div>
       <div className={s.field}>
         <label className={s.label} htmlFor="p-pid">backend_pid</label>
@@ -19,8 +24,8 @@ export function ParamsStrip(): JSX.Element {
       </div>
       <div className={s.field}>
         <label className={s.label} htmlFor="p-dur">Duration ≥ ms</label>
-        <input id="p-dur" className={s.input} type="number" value={params.duration_ms}
-               onChange={(e) => setParam("duration_ms", Number(e.target.value))} />
+        <input id="p-dur" className={s.input} type="number" min={1} value={params.duration_ms}
+               onChange={(e) => setParam("duration_ms", Math.max(1, Number(e.target.value) || 1))} />
       </div>
       <div className={s.field}>
         <label className={s.label} htmlFor="p-like">query_like</label>
