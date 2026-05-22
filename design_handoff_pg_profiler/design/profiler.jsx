@@ -619,7 +619,7 @@ function Profiler({ state = "running", density = "compact", commandStyle = "labe
         <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           <span style={{ display: "inline-flex", width: 7, height: 7, borderRadius: "50%", background: p.success, boxShadow: `0 0 0 2px ${p.success}22` }}></span>
           <span style={{ fontSize: 12, color: p.text, fontFamily: p.monospace }}>
-            database-test-1c-db-px-006.tantorlabs.ru<span style={{ color: p.textDim }}>:5432</span>
+            db-prod-1c.example.local<span style={{ color: p.textDim }}>:5432</span>
           </span>
           <button
             type="button"

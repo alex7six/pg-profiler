@@ -10,10 +10,10 @@ const CDIcon = {
 };
 
 const SAVED_CONNECTIONS = [
-  { id: "c1", name: "prod · 1C ERP",   host: "database-test-1c-db-px-006.tantorlabs.ru", port: 5432, user: "tantor_app", ssl: "require",     lastUsed: "today, 14:22", current: true },
-  { id: "c2", name: "stage · billing", host: "db-stage-billing.tantorlabs.ru",            port: 5432, user: "billing_ro", ssl: "require",     lastUsed: "2 days ago",  current: false },
+  { id: "c1", name: "prod · 1C ERP",   host: "db-prod-1c.example.local", port: 5432, user: "tantor_app", ssl: "require",     lastUsed: "today, 14:22", current: true },
+  { id: "c2", name: "stage · billing", host: "db-stage-billing.example.local",            port: 5432, user: "billing_ro", ssl: "require",     lastUsed: "2 days ago",  current: false },
   { id: "c3", name: "local docker",    host: "127.0.0.1",                                  port: 55432, user: "postgres",  ssl: "disable",     lastUsed: "Apr 24",      current: false },
-  { id: "c4", name: "analytics RO",    host: "db-analytics.tantorlabs.ru",                 port: 5432, user: "reader",    ssl: "verify-full", lastUsed: "Apr 18",      current: false },
+  { id: "c4", name: "analytics RO",    host: "db-analytics.example.local",                 port: 5432, user: "reader",    ssl: "verify-full", lastUsed: "Apr 18",      current: false },
 ];
 
 function CDField({ label, hint, children, p }) {
@@ -90,7 +90,7 @@ function CDSelect({ value, options, p }) {
 function ConnectionDialog({ open, onClose, p }) {
   const [selectedId, setSelectedId] = useStateCD("c1");
   const [showPassword, setShowPassword] = useStateCD(false);
-  const [host, setHost] = useStateCD("database-test-1c-db-px-006.tantorlabs.ru");
+  const [host, setHost] = useStateCD("db-prod-1c.example.local");
   const [port, setPort] = useStateCD("5432");
   const [user, setUser] = useStateCD("tantor_app");
   const [password, setPassword] = useStateCD("●●●●●●●●●●●●");
