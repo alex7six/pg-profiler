@@ -73,7 +73,7 @@ export NEXUS_URL="nexus-public.tantorlabs.ru"
 # 2. Включить в postgresql.conf
 #    shared_preload_libraries = 'pg_trace'
 #    затем перезапустить кластер (имя сервиса зависит от сборки):
-sudo systemctl restart tantor-se-1c-server-16.service
+sudo systemctl restart tantor-be-server-16.service
 
 # 3. Создать расширение в нужной базе и задать формат плана
 sudo -u postgres psql -c "CREATE EXTENSION pg_trace;"
